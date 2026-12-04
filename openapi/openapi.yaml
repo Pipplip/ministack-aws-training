@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: Records API
+  version: 1.0.0
+  description: Minimal authenticated API for creating and retrieving records.
+servers:
+  - url: http://127.0.0.1:4566/_aws/execute-api/{apiId}
+    description: MiniStack local API; use the ID from the dev Terraform output.
+    variables:
+      apiId:
+        default: replace-with-api-id
+paths:
+  /records:
+    post:
+      operationId: createRecord
+      summary: Create a record
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRecordRequest"
+      responses:
+        "201":
+          description: Record created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Record"
+        "400":
+          description: Invalid request
+        "401":
+          description: Missing or invalid bearer token
+        "413":
+          description: Request body too large
+        "409":
+          description: A record with this ID already exists
+        "500":
+          description: Internal server error
+  /records/{id}:
+    get:
+      operationId: getRecord
+      summary: Retrieve a record
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        "200":
+          description: Record found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Record"
+        "400":
+          description: Invalid record ID
+        "401":
+          description: Missing or invalid bearer token
+        "404":
+          description: Record not found
+        "500":
+          description: Internal server error
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    CreateRecordRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - value
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        value:
+          type: string
+          minLength: 1
+          maxLength: 4096
+    Record:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - value
+        - createdAt
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        value:
+          type: string
+          minLength: 1
+          maxLength: 4096
+        createdAt:
+          type: string
+          format: date-time

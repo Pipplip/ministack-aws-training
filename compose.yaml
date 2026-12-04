@@ -1,0 +1,19 @@
+services:
+  ministack:
+    image: ministackorg/ministack:1.5.46
+    ports:
+      - "127.0.0.1:4566:4566"
+    environment:
+      GATEWAY_PORT: "4566"
+      AUTH: "${MINISTACK_AUTH:-false}"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:4566/_ministack/health')"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
